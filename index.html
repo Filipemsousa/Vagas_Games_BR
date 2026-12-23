@@ -19,11 +19,11 @@ input,select{font:inherit;padding:10px;border:1px solid var(--line);border-radiu
 </style></head><body><main>
 <h1>Vagas nos associados da Abragames</h1>
 <p id="sum"></p>
-<p class="m"><span id="up">Aguardando a primeira verificação automática.</span> Vagas não marcadas como coletadas automaticamente são da consulta manual de 21/12/2026. A busca cobriu fontes selecionadas, não o site de cada associado: “sem destaque” não significa que a empresa não esteja contratando. Confirme na fonte antes de se candidatar.</p>
+<p class="m"><span id="up">Aguardando a primeira verificação automática.</span> A busca cobriu fontes selecionadas, não o site de cada associado: “sem destaque” não significa que a empresa não esteja contratando. Confirme na fonte antes de se candidatar.</p>
 <input id="q" type="search" placeholder="Buscar cargo ou empresa" aria-label="Buscar cargo ou empresa">
 <select id="a" aria-label="Área"><option value="">Todas as áreas</option></select>
 <h2>Contratando</h2><div id="jobs"></div>
-<h2>Todos os associados</h2><ul id="dir"></ul>
+<div id="bancos"></div><h2>Todos os associados</h2><ul id="dir"></ul>
 <p class="m">Fontes: <a href="https://www.abragames.org/membros.html">membros da Abragames</a>, <a href="https://kokkugames.factorialhr.com/">carreiras da Kokku</a> e <a href="https://www.industriadejogos.com/jobs/">Indústria de Jogos</a>.</p>
 </main><script>
 const I='https://www.industriadejogos.com/jobs/',K='https://kokkugames.factorialhr.com/';
@@ -62,5 +62,8 @@ $('up').textContent=`Verificação automática de ${d.empresas.length} associado
 $('sum').textContent=`${C.length} empresas com vagas listadas (${J.flat().length} anúncios).`;
 [...new Set(J.flat().map(j=>j[1]))].forEach(x=>{if(![...$('a').options].some(o=>o.value==x))$('a').add(new Option(x))});
 const base=draw;draw=()=>{base();extra.forEach(e=>[...$('dir').children].forEach(li=>{const k=li.querySelector('a');if(k&&k.textContent==e.nome){const p=document.createElement('a');p.href=e.carreiras;p.textContent=' · página de carreiras';li.append(p)}}))};
-$('q').oninput=$('a').onchange=draw;draw();}).catch(()=>{});
+$('q').oninput=$('a').onchange=draw;draw();
+const B=d.empresas.filter(e=>e.banco);
+if(B.length)$('bancos').innerHTML=`<h2>Bancos de talentos (${B.length})</h2><p class="m">Cadastro para futuras oportunidades, não é uma vaga aberta. Confirme na página se ainda recebe currículos.</p>`+B.map(e=>`<div class="j"><b>${e.nome}</b><a class="b" target="_blank" rel="noopener" href="${e.banco}">Cadastrar currículo</a></div>`).join('');
+}).catch(()=>{});
 </script></body></html>

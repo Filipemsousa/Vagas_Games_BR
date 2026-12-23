@@ -57,6 +57,14 @@ def anuncios(url, texto):
         if 8 < len(linha) < 120 and ANUNCIO.search(linha):
             yield linha.replace("<", "")
 
+BANCO = re.compile(r"banco[- ]de[- ](talentos|curr[íi]culos)|talent[- ](pool|bank)|talents.{0,8}bank|open[- ]application|candidatura[- ]espont|envie (o )?seu curr[íi]culo", re.I)
+
+def tem_banco(texto):
+    texto = re.sub(r"<(script|style)\b.*?</\1>", " ", texto, flags=re.S | re.I)
+    visivel = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", texto)).split())
+    enderecos = " ".join(re.findall(r'href=["\']([^"\']+)', texto))
+    return bool(BANCO.search(visivel + " " + enderecos))
+
 def links(base, texto):
     for href, rotulo in re.findall(r'<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', texto, re.S | re.I):
         rotulo = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", rotulo)).split())
@@ -78,7 +86,7 @@ def titulo(url, rotulo):
 
 def verificar(empresa):
     nome, site = empresa
-    res = {"nome": nome, "vagas": [], "carreiras": "", "falha": False}
+    res = {"nome": nome, "vagas": [], "carreiras": "", "banco": "", "falha": False}
     inicio = FONTES.get(nome) or (f"https://{site}" if site else "")
     if not inicio:
         return res
@@ -102,6 +110,8 @@ def verificar(empresa):
         try:
             texto = carregar(url)
             achados += links(url, texto)
+            if not res["banco"] and tem_banco(texto):
+                res["banco"] = url.replace('"', "%22")
             for linha in anuncios(url, texto):
                 possiveis[linha] = {"titulo": f"Possível vaga (conferir): {linha}", "area": area(linha), "url": url.replace('"', "%22")}
             res["carreiras"] = res["carreiras"] or url

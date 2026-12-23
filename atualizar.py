@@ -1,4 +1,4 @@
-import datetime, html, json, re, sys, urllib.request, urllib.robotparser
+import datetime, html, json, re, sys, threading, urllib.request, urllib.robotparser
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urljoin, urlparse
 
@@ -24,6 +24,38 @@ def baixar(url):
     pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE})
     with urllib.request.urlopen(pedido, timeout=15) as r:
         return r.read(3_000_000).decode("utf-8", "ignore")
+
+NAVEGADORES = threading.Semaphore(3)
+ANUNCIO = re.compile(r"^\W*(vagas? (abertas? )?(para|de)\b|estamos contratando|contrata-se|we(.re| are) hiring)", re.I)
+
+def renderizar(url):
+    """Abre a página em um navegador, para ler o que é montado por JavaScript."""
+    from playwright.sync_api import sync_playwright
+    with NAVEGADORES, sync_playwright() as p:
+        navegador = p.chromium.launch()
+        try:
+            aba = navegador.new_page(user_agent=AGENTE)
+            aba.goto(url, timeout=30000)
+            aba.wait_for_timeout(3000)
+            return aba.content()
+        finally:
+            navegador.close()
+
+def carregar(url):
+    texto = baixar(url)  # confere o robots.txt antes de abrir o navegador
+    try:
+        return renderizar(url)
+    except Exception as e:
+        print(f"{url}: sem JavaScript ({e})")
+        return texto
+
+def anuncios(url, texto):
+    """Linhas de texto que parecem anunciar uma vaga. Precisam de conferência."""
+    texto = re.sub(r"<(script|style)\b.*?</\1>", " ", texto, flags=re.S | re.I)
+    for linha in re.sub(r"<[^>]+>", "\n", texto).split("\n"):
+        linha = " ".join(html.unescape(linha).split())
+        if 8 < len(linha) < 120 and ANUNCIO.search(linha):
+            yield linha.replace("<", "")
 
 def links(base, texto):
     for href, rotulo in re.findall(r'<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', texto, re.S | re.I):
@@ -60,19 +92,29 @@ def verificar(empresa):
     if VAGA.search(inicio) is None and nome in FONTES:
         res["carreiras"] = inicio
     achados = list(primeira)
+    if nome in FONTES:
+        paginas.insert(0, inicio)
+    possiveis = {}
     for url in list(dict.fromkeys(paginas))[:3]:
+        if "linkedin.com" in url:  # só mostra o link, sem coletar
+            res["carreiras"] = res["carreiras"] or url
+            continue
         try:
-            achados += links(url, baixar(url))
+            texto = carregar(url)
+            achados += links(url, texto)
+            for linha in anuncios(url, texto):
+                possiveis[linha] = {"titulo": f"Possível vaga (conferir): {linha}", "area": area(linha), "url": url.replace('"', "%22")}
             res["carreiras"] = res["carreiras"] or url
         except Exception as e:
             print(f"{nome}: {url} falhou ({e})")
-            res["falha"] = True
+            res["carreiras"] = res["carreiras"] or url
+            res["falha"] = res["falha"] or not isinstance(e, PermissionError)
     vagas = {}
     for u, r in achados:
         if VAGA.search(u) and "haven-t-found" not in u:
             t = titulo(u, r)
             vagas[u] = {"titulo": t.replace("<", ""), "area": area(t), "url": u.replace('"', "%22")}
-    res["vagas"] = list(vagas.values())
+    res["vagas"] = list(vagas.values()) or list(possiveis.values())[:5]
     return res
 
 def main():

@@ -4,9 +4,10 @@ from urllib.parse import urljoin, urlparse
 
 AGENTE = "portal-vagas-bot"
 # Páginas de vagas já conhecidas. Acrescente aqui as que descobrir: "Nome exato": "endereço"
-FONTES = {"Kokku": "https://kokkugames.factorialhr.com/"}
-CARREIRA = re.compile(r"carreira|career|vagas|\bjobs?\b|trabalhe|join[- ]?us|work[- ]with|gupy\.io|inhire\.app|factorialhr|greenhouse\.io|lever\.co", re.I)
-VAGA = re.compile(r"/job_posting/[\w-]+|gupy\.io/jobs?/\d+|greenhouse\.io/[\w-]+/jobs/\d+|jobs\.lever\.co/[\w-]+/[0-9a-f-]{36}|inhire\.app/vagas/[\w-]+", re.I)
+FONTES = {"Kokku": "https://kokkugames.factorialhr.com/",
+          "Nuuvem": "https://careers.nuuvem.com/"}
+CARREIRA = re.compile(r"venha|junte[- ]se|oportunidades|recruitee\.com|carreira|career|vagas|\bjobs?\b|trabalhe|join[- ]?us|work[- ]with|gupy\.io|inhire\.app|factorialhr|greenhouse\.io|lever\.co", re.I)
+VAGA = re.compile(r"/job_posting/[\w-]+|gupy\.io/jobs?/\d+|greenhouse\.io/[\w-]+/jobs/\d+|jobs\.lever\.co/[\w-]+/[0-9a-f-]{36}|inhire\.app/vagas/[\w-]+|(?:recruitee\.com|careers\.nuuvem\.com)/o/[\w-]+", re.I)
 
 def baixar(url):
     partes = urlparse(url)
@@ -56,6 +57,8 @@ def verificar(empresa):
         res["falha"] = True
         return res
     paginas = [u for u, r in primeira if CARREIRA.search(u + " " + r) and not VAGA.search(u)]
+    if VAGA.search(inicio) is None and nome in FONTES:
+        res["carreiras"] = inicio
     achados = list(primeira)
     for url in list(dict.fromkeys(paginas))[:3]:
         try:

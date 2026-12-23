@@ -1,0 +1,65 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vagas nos associados da Abragames</title>
+<meta name="claude:search" content="Portal de vagas de emprego em empresas de jogos associadas à Abragames. Permite filtrar vagas por área e buscar no diretório de associados. Empresas com vagas aparecem em destaque.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f1;--card:#fff;--ink:#10261f;--mute:#4d645c;--line:#bfd2ca;--brand:#0b6b4f;--on:#fff;--hi:#ffd23f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1c18;--card:#152a23;--ink:#e8f3ee;--mute:#a3bbb2;--line:#2e4a41;--brand:#5fd3a9;--on:#08201a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1c18;--card:#152a23;--ink:#e8f3ee;--mute:#a3bbb2;--line:#2e4a41;--brand:#5fd3a9;--on:#08201a;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:32px 18px}h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1;margin:0 0 12px;font-weight:800}h2{margin:40px 0 12px}
+a{color:var(--brand)}p{max-width:68ch}.m{color:var(--mute);font-size:.9rem}
+input,select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+.co{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--hi);border-radius:8px;padding:4px 18px 8px;margin:14px 0}
+.co h3{margin:12px 0 2px;font-size:1.5rem}
+.j{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
+.b{background:var(--brand);color:var(--on);text-decoration:none;padding:6px 14px;border-radius:6px;font-weight:600}
+#dir{columns:3 220px;padding:0;list-style:none}#dir li{break-inside:avoid;padding:3px 0}mark{background:var(--hi);color:#10261f;border-radius:3px;padding:0 4px}
+</style></head><body><main>
+<h1>Vagas nos associados da Abragames</h1>
+<p id="sum"></p>
+<p class="m"><span id="up">Aguardando a primeira verificação automática.</span> Vagas não marcadas como coletadas automaticamente são da consulta manual de 21/12/2026. A busca cobriu fontes selecionadas, não o site de cada associado: “sem destaque” não significa que a empresa não esteja contratando. Confirme na fonte antes de se candidatar.</p>
+<input id="q" type="search" placeholder="Buscar cargo ou empresa" aria-label="Buscar cargo ou empresa">
+<select id="a" aria-label="Área"><option value="">Todas as áreas</option></select>
+<h2>Contratando</h2><div id="jobs"></div>
+<h2>Todos os associados</h2><ul id="dir"></ul>
+<p class="m">Fontes: <a href="https://www.abragames.org/membros.html">membros da Abragames</a>, <a href="https://kokkugames.factorialhr.com/">carreiras da Kokku</a> e <a href="https://www.industriadejogos.com/jobs/">Indústria de Jogos</a>.</p>
+</main><script>
+const I='https://www.industriadejogos.com/jobs/',K='https://kokkugames.factorialhr.com/';
+const C=[
+['Kokku','Vagas remotas de banco de talentos (cadastro para futuras contratações). Lista da página oficial.',K,
+ 'Lead Game Developer:Programação|Game Developer Pleno/Sênior:Programação|Game Developer Pleno/Sênior (Backend):Programação|Rendering Game Developer:Programação|UI/UX:Arte e design|Lead UI/UX:Arte e design|Generalist Game Designer Pleno/Sênior:Arte e design|Game Producer Pleno/Sênior:Produção|Producer Sênior/Principal:Produção|QA Lead:QA|QA Analyst Pleno/Sênior:QA|Banco afirmativo para pessoas negras (todas as áreas):Outras|Banco de vagas afirmativas (todas as áreas):Outras'],
+['Druid Creative','São Paulo, híbrido.','',
+ 'Supervisor de Atendimento (Universo Gamer):Negócios e dados:17/12:druid-creative-supervisor-de-atendimento-universo-gamer|Analista de BI (CLT):Negócios e dados:19/11:druid-creative-analista-de-bi'],
+['Pipa Studios','São Paulo, presencial. Anúncios de agosto e setembro podem já ter encerrado.','https://www.industriadejogos.com/studio/pipa-studios/',
+ 'Analista de Relacionamento Bilíngue:Outras:01/12:pipa-studios-analista-de-relacionamento-bilingue|Agente de Atendimento Júnior:Outras:30/09|Desenvolvedor(a) Frontend Sênior:Programação:21/09|Especialista de QA:QA:01/09|UI Artist Pleno:Arte e design:11/08'],
+['Fanatee','São Paulo, híbrido.','',
+ 'Programa de Estágio 2027:Outras:10/11:fanatee-internship-program-2027'],
+['Frontiers Group','Sorocaba, híbrido. Data não informada: confirme se segue aberta.','https://www.industriadejogos.com.br/?page=4',
+ 'Desenvolvedor(a) Unity / C# Pleno:Programação'],
+['QUByte','São Paulo, presencial. Data não informada: confirme se segue aberta.','https://www.industriadejogos.com.br/?page=4',
+ 'Auxiliar Administrativo:Outras']];
+const M=`2 Wedges,2wedges.com;32 Pixels,32pixels.com;Afallon Studios,afallonstudios.com;Afterverse Games,afterverse.com;AIYRA,aiyra.com/site/;Alpha Studios,alphalumen.org.br;Aoca Game,aocagamelab.games;Andromeda Sound,andromedasound.com;Aquiris Game Studio,aquiris.com.br;ARVORE,arvore.io;Asantee Games / DK Game Dev,asanteegames.com.br;Auron Design Studio,auronstudio.com;Automata,automata.gg;B4T Games,b4t.games;Bandsoft,bandsoft.com.br;Bellona Studio,bellonastudio.com;BitCake Studio,bitcakestudio.com;bits.productions,bits.productions;Black Willow,blackwillow.com.br;Brand New Whatever,brandnewwhatever.com;Cavylabs,cavylabs.com;Chaos Fiction Studios,chaos-fiction.itch.io/ofergeatu;Cinema Nosso,cinemanosso.org.br/site/;Clap Clap Games,clapclap.games;Coffenauts,coffeenauts.com;Cosmo Softworks-Juntos Campus,juntoscampus.com;Cruel Byte,cruelbyte.com;Cyan Heart Stúdio,cyanheartstudio.com;Dare Consultoria,dare-interativa.com;Digital Synapsis,digitalsynapsis.com.br;Dinosaur Games,;Diorama,dioramadigital.com;Double Dash Studios,doubledashstudios.com;Druid Creative,druidcreative.gg;Druzina Content,druzinacontent.com.br;Duaik Entretenimento,duaik.com;Eldorado Stúdios,eldorado.studio;Electric Monkeys,electricmonkeys.games;Epopéia Games,epopeiagames.com;Epra Games,epragames.com;Fableware Studio,fableware.com;Fanatee Games,fanatee.com;Finam Studios,;FIOCRUZ,portal.fiocruz.br;Fira Soft,firasoft.com;Flutu Music,flutumusic.com;Flux Games,flux.games;From Beyond Game Studio,frombeyondgames.com;Frontfutur,frontfutur.com;Frontiers Group,frontiers.com.br;GALACTONAUTAS,galactonautas.com;Game Audio Sounds,gameaudiosounds.com;Game Dev Hub,gamedevhub.gamejamplus.com;Games BR,savegame.dev;Gazeus Games,gazeus.com/pt/;GHOST JACK,ghostjackent.com;Go Gamers,gogamers.gg;Gomidia.net (GMD),gmd.digital;Greydot Lab,greydotlab.com;Hammer95 Studios,facebook.com/hammer95studios;Heimo Game Stúdio,heimogames.com.br;Hermit Crab Game Studio,hermitcrabstudio.com;HISTERIA,histeria.studio;Huuda Studio,huuda.studio;Hyper Dive,hyperdivestudio.com;Ignite Game Studio,ignitegamestudio.com;Ilex Games,ilex.games;Ina Luz Cria,annysousa.dev/inaluzcria/;Insane,insanemedia.com.br;IFBA,portal.ifba.edu.br;Izyplay Game Stúdio,izyplay.com.br;Kakele | Viva Games,kakele.io/pt/inicio/;Kakunyn Technology,kakunyn.com/games;Kokku,kokkugames.com;Kreativitas Studio,kreativitasstudio.com;Leafbone Digital,leafbone.co;Light Farm,lightfarm.com;LT Studios,ltstudios.com.br;Ludomancer Studio,ludomancer.studio;Ludus Studio,ludustudio.com;Lumen Games,lumen.games;Lunic Games,lunicgames.com;Mad Mimic Interactive,madmimic.com;Magic Sword Studios,magicswordstudio.com;Magistral Games,magistralgames.com;Manifesto Games,manifestogames.com;MedRoom,medroom.com.br;MegaJogos,megajogos.com.br;Minimol Games,minimolgames.com;Miralumo Films,miralumo.com;Mito Games,mitogames.com.br;Mother Gaia Stúdio,mothergaia.com.br;Nukearts Studio,nukearts.com.br;Nuuvem,nuuvem.com;OAKS Games Studio,oaksgamestudio.com;Oktagon Games,oktagon.com.br;OMEX Studio,omex.gg;Orube Game Studio,orubegamestudio.com;Overlord Game Studio,overlordgamestudio.com;Paçoca Games,playepochzero.com.br;PetitFabrik,petitfabrik.com;Pipa Studios,pipastudios.com;Playbor Consultoria,playbor.com.br;PLAYMOVE,playmove.com.br;Plot Kids,plotkids.com;Pulsatrix Stúdios,pulsatrixstudios.com;Push Start,pushstart.com.br;QUByte Game Studio,qubyteinteractive.com/site/;Radioativa Game Sounds,radioativagamesounds.com;RaidHut Games,raidhut.com.br;Ready to Rumble,r2rstudios.com;Red Twig Game Studio,redtwig.games;Residiuum (Iron Studios),residiuum.com;Rockets Áudio,rocketsaudio.com;Rockhead Games,rockheadgames.com;Rogue Snail,roguesnail.com;RTS - Round Table Stúdio,roundtablestudio.net;Sendo Estúdio,sendoestudio.com.br;SisTech,sisttech.com.br;SkyFix,skyfix.com.br;Smash Mountain Studio,smashmountain.com;Soft Promoções,softinternet.com.br;SPLIT STUDIO,splitstudio.tv;T4 Interactive,t4interactive.com;Tapps Games,tappsgames.com;Tempo Filmes,tempofilmes.com.br;Terra Localizations,terralocalizations.com;TheoGames,theogames.biz;TORAN TUN TUM,;United Games,linktr.ee/unitedgames;UX4INDIE,ux4indie.games;Venn Studios,venn-studios.com;Vertex Ludi,vertexludi.com.br;Void Studios,voidstudios.com.br;VR Monkey,vrmonkey.com.br;WEBCORE GAMES,webcoregames.com;Wingeon Game Stúdios,wingeon.com;YAW Studios,yawstudios.com;Yellow Panda,yellowpanda.games`.split(';').map(x=>x.split(','));
+const $=i=>document.getElementById(i),n=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const hiring=m=>C.find(c=>m.startsWith(c[0]));
+const J=C.map(c=>c[3].split('|').map(x=>x.split(':')));
+[...new Set(J.flat().map(j=>j[1]))].sort().forEach(x=>$('a').add(new Option(x)));
+$('sum').textContent=`${C.length} empresas com vagas encontradas (${J.flat().length} anúncios) entre ${M.length} associados.`;
+function draw(){const q=n($('q').value),a=$('a').value;
+$('jobs').innerHTML=C.map((c,i)=>{const l=J[i].filter(j=>(!a||j[1]==a)&&n(c[0]+' '+j[0]).includes(q));
+return l.length?`<section class="co" id="c${i}"><h3>${c[0]}</h3><div class="m">${c[1]}</div>`+l.map(j=>`<div class="j"><div><b>${j[0]}</b><div class="m">${j[1]}${j[2]?', publicada em '+j[2]+'/2026':''}</div></div><a class="b" target="_blank" rel="noopener" href="${j[3]?(j[3].startsWith('http')?j[3]:I+j[3]+'/'):c[2]}">Ver vaga</a></div>`).join('')+'</section>':''}).join('')||'<p>Nenhuma vaga com esse filtro. Limpe a busca ou escolha outra área.</p>';
+$('dir').innerHTML=M.filter(m=>n(m[0]).includes(q)).map(m=>`<li>${m[1]?`<a target="_blank" rel="noopener" href="https://${m[1]}">${m[0]}</a>`:m[0]}${hiring(m[0])?' <mark>contratando</mark>':''}</li>`).join('')||'<li>Nenhum associado encontrado.</li>'}
+$('q').oninput=$('a').onchange=draw;draw();
+fetch('vagas.json',{cache:'no-store'}).then(x=>x.ok?x.json():Promise.reject()).then(d=>{
+const extra=[];
+d.empresas.forEach(e=>{let i=C.findIndex(c=>e.nome.startsWith(c[0]));
+if(e.vagas.length){if(i<0){i=C.push([e.nome,'Vagas coletadas automaticamente.',e.carreiras,''])-1}else C[i][1]='Vagas coletadas automaticamente.';
+J[i]=e.vagas.map(v=>[v.titulo,v.area,'',v.url]);}
+else if(e.carreiras&&i<0)extra.push(e)});
+$('up').textContent=`Verificação automática de ${d.empresas.length} associados em ${d.data} (${d.falhas} com falha).`;
+$('sum').textContent=`${C.length} empresas com vagas listadas (${J.flat().length} anúncios).`;
+[...new Set(J.flat().map(j=>j[1]))].forEach(x=>{if(![...$('a').options].some(o=>o.value==x))$('a').add(new Option(x))});
+const base=draw;draw=()=>{base();extra.forEach(e=>[...$('dir').children].forEach(li=>{const k=li.querySelector('a');if(k&&k.textContent==e.nome){const p=document.createElement('a');p.href=e.carreiras;p.textContent=' · página de carreiras';li.append(p)}}))};
+$('q').oninput=$('a').onchange=draw;draw();}).catch(()=>{});
+</script></body></html>

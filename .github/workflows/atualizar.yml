@@ -4,7 +4,7 @@ on:
     - cron: "17 11 * * *"   # 08:17 no horário de Brasília
   workflow_dispatch:
   push:
-    branches: [main] #Branch principal
+    branches: [main]
 permissions:
   contents: read
   pages: write
@@ -17,6 +17,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - run: pip install playwright && playwright install --with-deps chromium
       - run: python3 atualizar.py
       - run: mkdir _site && cp index.html vagas.json _site/
       - uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,26 @@
+name: Atualizar portal
+on:
+  schedule:
+    - cron: "17 11 * * *"   # 08:17 no horário de Brasília
+  workflow_dispatch:
+  push:
+    branches: [main] #Branch principal
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 atualizar.py
+      - run: mkdir _site && cp index.html vagas.json _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -3,25 +3,35 @@
 <meta name="claude:search" content="Portal de vagas de emprego em empresas de jogos associadas à Abragames. Permite filtrar vagas por área e buscar no diretório de associados. Empresas com vagas aparecem em destaque.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef4f1;--card:#fff;--ink:#10261f;--mute:#4d645c;--line:#bfd2ca;--brand:#0b6b4f;--on:#fff;--hi:#ffd23f;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1c18;--card:#152a23;--ink:#e8f3ee;--mute:#a3bbb2;--line:#2e4a41;--brand:#5fd3a9;--on:#08201a;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0d1c18;--card:#152a23;--ink:#e8f3ee;--mute:#a3bbb2;--line:#2e4a41;--brand:#5fd3a9;--on:#08201a;color-scheme:dark}
+:root{--bg:#f5f6fb;--card:#fff;--ink:#14162b;--mute:#5b5f7a;--line:#e2e4f0;--brand:#4b3df5;--on:#fff;--hi:#c8f560;--sh:0 8px 28px #1a1c4014;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0e1a;--card:#171929;--ink:#eef0ff;--mute:#a4a8c6;--line:#2a2d45;--brand:#9d94ff;--on:#12122a;--sh:0 8px 28px #0006;color-scheme:dark}}
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
-main{max-width:960px;margin:auto;padding:32px 18px}h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1;margin:0 0 12px;font-weight:800}h2{margin:40px 0 12px}
-a{color:var(--brand)}p{max-width:68ch}.m{color:var(--mute);font-size:.9rem}
-input,select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
-.co{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--hi);border-radius:8px;padding:4px 18px 8px;margin:14px 0}
-.co h3{margin:12px 0 2px;font-size:1.5rem}
-.j{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
-.b{background:var(--brand);color:var(--on);text-decoration:none;padding:6px 14px;border-radius:6px;font-weight:600}
-#dir{columns:3 220px;padding:0;list-style:none}#dir li{break-inside:avoid;padding:3px 0}mark{background:var(--hi);color:#10261f;border-radius:3px;padding:0 4px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px 18px 48px}a{color:var(--brand)}p{max-width:68ch}.m{color:var(--mute);font-size:.9rem}
+.hero{background:linear-gradient(135deg,#2a1fb8,#6d3df5 60%,#a63ddb);color:#fff;border-radius:28px;padding:clamp(24px,6vw,56px)}
+.hero h1{font-size:clamp(2.1rem,6vw,3.8rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 14px;max-width:16ch}
+.hero .m{color:#e6e3ff}.hero #sum{display:inline-block;background:#c8f560;color:#14162b;border-radius:99px;padding:6px 16px;font-weight:600}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;gap:10px;flex-wrap:wrap;background:var(--bg);padding:14px 0}
+input,select{font:inherit;padding:13px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:100%;box-shadow:var(--sh)}
+input{flex:1 1 260px}:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+h2{margin:40px 0 14px;font-size:1.6rem;letter-spacing:-.02em}
+#jobs,#paginas,#bancos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+#paginas h2,#bancos h2,#bancos>p{grid-column:1/-1;margin-bottom:0}
+.co,#bancos>.j{margin:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 20px;box-shadow:var(--sh);overflow-wrap:anywhere}
+#jobs .co{border-top:5px solid var(--brand)}.co h3{margin:12px 0 4px;font-size:1.35rem}
+.j{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0}
+#bancos>.j{padding:16px 20px}
+.b{background:var(--brand);color:var(--on);text-decoration:none;padding:8px 16px;border-radius:99px;font-weight:600;font-size:.9rem}.b:hover{filter:brightness(1.12)}
+#dir{columns:3 220px;column-gap:12px;padding:0;list-style:none}
+#dir li{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-bottom:10px}
+#dir a{text-decoration:none}mark{background:var(--hi);color:#14162b;border-radius:99px;padding:1px 8px;font-size:.8rem}
 </style></head><body><main>
-<h1>Vagas nos associados da Abragames</h1>
+<header class="hero"><h1>Vagas nos associados da Abragames</h1>
 <p id="sum"></p>
 <p class="m"><span id="up">Aguardando a primeira verificação automática.</span> A busca cobriu fontes selecionadas, não o site de cada associado: “sem destaque” não significa que a empresa não esteja contratando. Confirme na fonte antes de se candidatar.</p>
-<input id="q" type="search" placeholder="Buscar cargo ou empresa" aria-label="Buscar cargo ou empresa">
-<select id="a" aria-label="Área"><option value="">Todas as áreas</option></select>
+</header>
+<div class="bar"><input id="q" type="search" placeholder="Buscar cargo ou empresa" aria-label="Buscar cargo ou empresa">
+<select id="a" aria-label="Área"><option value="">Todas as áreas</option></select></div>
 <h2>Contratando</h2><div id="jobs"></div>
 <div id="paginas"></div><div id="bancos"></div><h2>Todos os associados</h2><ul id="dir"></ul>
 <p class="m">Fontes: <a href="https://www.abragames.org/membros.html">membros da Abragames</a>, <a href="https://kokkugames.factorialhr.com/">carreiras da Kokku</a> e <a href="https://www.industriadejogos.com/jobs/">Indústria de Jogos</a>.</p>

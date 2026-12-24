@@ -65,6 +65,13 @@ def tem_banco(texto):
     enderecos = " ".join(re.findall(r'href=["\']([^"\']+)', texto))
     return bool(BANCO.search(visivel + " " + enderecos))
 
+CARGO = re.compile(r"\b(desenvolvedor|developer|programad|programmer|engineer|engenheir|designer|artista?|animador|animator|producer|produtor|analista|analyst|est[áa]gi|intern|gerente|manager|writer|roteirista|tester)", re.I)
+CAMINHO = re.compile(r"/(vagas?|jobs?|careers?|carreiras?|positions?|openings?)/[\w-]{4,}", re.I)
+
+def generica(url, rotulo):
+    """Link com cara de vaga: nome de cargo no texto e endereço dentro de vagas/jobs/careers."""
+    return bool("linkedin.com" not in url and len(rotulo) < 100 and CARGO.search(rotulo) and CAMINHO.search(url))
+
 def links(base, texto):
     for href, rotulo in re.findall(r'<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', texto, re.S | re.I):
         rotulo = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", rotulo)).split())
@@ -103,13 +110,18 @@ def verificar(empresa):
     if nome in FONTES:
         paginas.insert(0, inicio)
     possiveis = {}
-    for url in list(dict.fromkeys(paginas))[:3]:
+    fila = list(dict.fromkeys(paginas))[:3]
+    for url in fila:  # a fila pode crescer com um segundo nível
         if "linkedin.com" in url:  # só mostra o link, sem coletar
             res["carreiras"] = res["carreiras"] or url
             continue
         try:
             texto = carregar(url)
-            achados += links(url, texto)
+            novos = list(links(url, texto))
+            achados += novos
+            for u, t in novos:
+                if len(fila) < 6 and u not in fila and CARREIRA.search(u + " " + t) and not VAGA.search(u) and not generica(u, t):
+                    fila.append(u)
             if not res["banco"] and tem_banco(texto):
                 res["banco"] = url.replace('"', "%22")
             for linha in anuncios(url, texto):
@@ -121,7 +133,7 @@ def verificar(empresa):
             res["falha"] = res["falha"] or not isinstance(e, PermissionError)
     vagas = {}
     for u, r in achados:
-        if VAGA.search(u) and "haven-t-found" not in u:
+        if (VAGA.search(u) or generica(u, r)) and "haven-t-found" not in u:
             t = titulo(u, r)
             vagas[u] = {"titulo": t.replace("<", ""), "area": area(t), "url": u.replace('"', "%22")}
     res["vagas"] = list(vagas.values()) or list(possiveis.values())[:5]
